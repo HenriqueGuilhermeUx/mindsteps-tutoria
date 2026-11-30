@@ -40,26 +40,26 @@ export function NetworkDashboardPage() {
           <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 items-center">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/10 px-4 py-2 text-sm mb-5">
-                <Network className="w-4 h-4" /> Network Intelligence Alpha
+                <Network className="w-4 h-4" /> MindSteps Rede · Demonstração
               </p>
               <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-5">
                 Inteligência pedagógica para uma rede inteira de ensino.
               </h1>
               <p className="text-lg text-slate-200 leading-relaxed max-w-3xl">
-                Uma visão executiva para secretarias, mantenedoras e redes escolares acompanharem aprendizagem, riscos, oportunidades e impacto das intervenções.
+                Uma demonstração de como secretarias e redes podem acompanhar a aprendizagem e planejar intervenções. Todos os números desta página são fictícios; não representam resultados de clientes.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 mt-7">
                 <Link to="/escola" className="inline-flex items-center justify-center rounded-xl bg-white text-primary-900 px-6 py-3 font-bold hover:bg-primary-50 transition-colors">
                   Ver nível escola
                 </Link>
-                <Link to="/inteligencia" className="inline-flex items-center justify-center rounded-xl bg-white/10 border border-white/15 px-6 py-3 font-bold hover:bg-white/15 transition-colors">
-                  Abrir Intelligence Lab
+                <Link to="/escola" className="inline-flex items-center justify-center rounded-xl bg-white/10 border border-white/15 px-6 py-3 font-bold hover:bg-white/15 transition-colors">
+                  Conhecer o piloto institucional
                 </Link>
               </div>
             </div>
 
             <div className="rounded-3xl bg-white/10 border border-white/10 p-6 backdrop-blur">
-              <p className="text-sm text-slate-300 mb-4">Visão consolidada da rede</p>
+              <p className="text-sm text-slate-300 mb-4">Rede fictícia · indicadores ilustrativos</p>
               <div className="grid grid-cols-2 gap-4">
                 <HeroMetric icon={<School className="w-5 h-5" />} label="Escolas" value={totalSchools.toString()} />
                 <HeroMetric icon={<Users className="w-5 h-5" />} label="Estudantes" value={totalStudents.toLocaleString('pt-BR')} />

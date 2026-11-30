@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils'
 
 const tabs = [
   { label: 'Início', to: '/hoje', icon: Home },
-  { label: 'Tutor', to: '/chat', icon: MessageCircle },
-  { label: 'Mapa', to: '/journey', icon: Compass },
+  { label: 'Lumi', to: '/chat', icon: MessageCircle },
+  { label: 'Evolução', to: '/journey', icon: Compass },
   { label: 'Missões', to: '/missoes', icon: Target },
-  { label: 'Eu', to: '/perfil', icon: UserRound },
+  { label: 'Perfil', to: '/perfil', icon: UserRound },
 ]
 
 export function MobileAppShell({ children, title }: { children: ReactNode; title?: string }) {
