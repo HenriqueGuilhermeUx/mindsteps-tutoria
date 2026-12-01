@@ -1,0 +1,42 @@
+name: MindSteps Android build
+on:
+  push:
+    branches: [release/android-student-20261201]
+  pull_request:
+    paths:
+      - 'client/**'
+      - '.github/workflows/android-student-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Build web assets
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
+      - name: Prepare native Android
+        working-directory: client
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+      - name: Compile debug APK
+        working-directory: client/android
+        run: bash gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mindsteps-android-debug
+          path: client/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
