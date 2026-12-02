@@ -45,7 +45,7 @@ jobs:
           if [ ! -d "$ANDROID_HOME/platforms/android-36" ]; then sdkmanager "platforms;android-36"; fi
           sed -Ei 's/com.android.tools.build:gradle:[0-9.]+/com.android.tools.build:gradle:8.10.1/' android/build.gradle
           sed -Ei 's/gradle-[0-9.]+-(all|bin)\.zip/gradle-8.11.1-\1.zip/' android/gradle/wrapper/gradle-wrapper.properties
-          VERSION_CODE=2
+          VERSION_CODE=3
           sed -Ei "s/^([[:space:]]*)versionCode[[:space:]]+[0-9]+/\1versionCode $VERSION_CODE/" android/app/build.gradle
           sed -Ei 's/^([[:space:]]*)versionName[[:space:]]+"[^"]*"/\1versionName "2.3.0"/' android/app/build.gradle
           grep -E "^[[:space:]]*versionCode[[:space:]]+$VERSION_CODE$" android/app/build.gradle
