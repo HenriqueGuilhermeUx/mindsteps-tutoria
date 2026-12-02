@@ -43,7 +43,7 @@ jobs:
         working-directory: client/android
         run: bash gradlew bundleRelease
       - name: Sign release AAB with existing upload key
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/android-student-20261201'
+        if: github.ref == 'refs/heads/release/android-student-20261201' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'release/android-student-20261201')
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -63,16 +63,8 @@ jobs:
           jarsigner -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD -signedjar "$RUNNER_TEMP/mindsteps-signed/mindsteps-release-signed.aab" client/android/app/build/outputs/bundle/release/app-release.aab "$ANDROID_KEY_ALIAS"
           jarsigner -verify "$RUNNER_TEMP/mindsteps-signed/mindsteps-release-signed.aab"
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/android-student-20261201'
+        if: github.ref == 'refs/heads/release/android-student-20261201' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'release/android-student-20261201')
         with:
           name: mindsteps-release-aab-signed
           path: ${{ runner.temp }}/mindsteps-signed/mindsteps-release-signed.aab
-          if-no-files-found: error
-      - name: Compile debug APK
-        working-directory: client/android
-        run: bash gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mindsteps-android-debug
-          path: client/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
