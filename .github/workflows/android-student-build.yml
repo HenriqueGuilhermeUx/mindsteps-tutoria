@@ -39,6 +39,11 @@ jobs:
           sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle
           grep -Eq 'minSdkVersion[[:space:]]*=[[:space:]]*(24|2[5-9]|[3-9][0-9])\b' android/variables.gradle
           grep minSdkVersion android/variables.gradle
+          VERSION_CODE=$((202612010 + GITHUB_RUN_NUMBER))
+          sed -Ei "s/^([[:space:]]*)versionCode[[:space:]]+[0-9]+/\1versionCode $VERSION_CODE/" android/app/build.gradle
+          sed -Ei 's/^([[:space:]]*)versionName[[:space:]]+"[^"]*"/\1versionName "2.3.0"/' android/app/build.gradle
+          grep -E "^[[:space:]]*versionCode[[:space:]]+$VERSION_CODE$" android/app/build.gradle
+          grep versionName android/app/build.gradle
       - name: Compile release AAB
         working-directory: client/android
         run: bash gradlew bundleRelease
