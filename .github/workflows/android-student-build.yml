@@ -31,11 +31,13 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
           npm run build
-      - name: Prepare native Android
+                 - name: Prepare native Android
         working-directory: client
         run: |
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
+          sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle
+          grep minSdkVersion android/variables.gradle
       - name: Compile release AAB
         working-directory: client/android
         run: bash gradlew bundleRelease
