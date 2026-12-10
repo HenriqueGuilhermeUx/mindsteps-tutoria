@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { AlertTriangle, Brain, CheckCircle2, ClipboardList, GraduationCap, Lightbulb, MessageSquareText, Users } from 'lucide-react'
+import { MayaCard } from '@/components/MayaCard'
 
 const STUDENTS = [
   {
@@ -64,6 +65,14 @@ export function TeacherDashboardPage() {
         <MetricCard icon={<AlertTriangle className="w-5 h-5" />} label="Alertas" value="1" />
         <MetricCard icon={<Lightbulb className="w-5 h-5" />} label="Insights" value="6" />
         <MetricCard icon={<CheckCircle2 className="w-5 h-5" />} label="Prontos p/ desafio" value="1" />
+      </section>
+
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
+        <MayaCard
+          actorRole="teacher"
+          title="Maya — assistente do professor"
+          description="Pergunte como usar as features, o tutor socrático e as autorizações de IA — ou peça um rascunho para revisar."
+        />
       </section>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 grid lg:grid-cols-[1.3fr_0.7fr] gap-6">
