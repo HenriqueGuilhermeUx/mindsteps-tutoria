@@ -15,6 +15,7 @@ import learningGovernanceRouter from './routers/learningGovernance.js'
 import learningOSRouter from './routers/learningOS.js'
 import schoolGovernanceRouter from './routers/schoolGovernance.js'
 import schoolCommercialRouter from './routers/schoolCommercial.js'
+import mayaRouter from './routers/maya.js'
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -37,6 +38,7 @@ app.use('/api/learning-governance', learningGovernanceRouter)
 app.use('/api/learning-os', learningOSRouter)
 app.use('/api/school-governance', schoolGovernanceRouter)
 app.use('/api/school-commercial', schoolCommercialRouter)
+app.use('/api/maya', mayaRouter)
 
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   console.error('Server error:', err)
