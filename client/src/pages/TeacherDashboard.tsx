@@ -1,146 +1,117 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Brain, CheckCircle2, ClipboardList, GraduationCap, Lightbulb, MessageSquareText, Users } from 'lucide-react'
+import { GraduationCap, Loader2, Users } from 'lucide-react'
+import { institutionAdminApi, type InstitutionStudent, type ManagedInstitution } from '@/lib/api'
 
-const STUDENTS = [
-  {
-    name: 'Ana Clara',
-    age: 8,
-    subject: 'Matemática',
-    state: 'Precisa apoio',
-    insight: 'Pode estar confundindo parte e todo antes de frações.',
-    action: 'Usar objetos concretos antes de cálculo formal.',
-    priority: 'Alta',
-  },
-  {
-    name: 'João Pedro',
-    age: 12,
-    subject: 'Ciências',
-    state: 'Curioso',
-    insight: 'Responde melhor quando a aula vira investigação.',
-    action: 'Propor pergunta aberta e mini experimento.',
-    priority: 'Média',
-  },
-  {
-    name: 'Marina',
-    age: 15,
-    subject: 'Português',
-    state: 'Em progresso',
-    insight: 'Precisa sustentar inferências com pistas do texto.',
-    action: 'Pedir que destaque evidências antes de responder.',
-    priority: 'Média',
-  },
-]
-
-const CLASS_INSIGHTS = [
-  'A turma responde melhor a exemplos concretos antes da teoria.',
-  'Frações e interpretação textual aparecem como pontos de recuperação.',
-  'Curiosidade está alta quando as tarefas começam por perguntas investigativas.',
-]
-
+// Painel do professor com dados reais do vínculo institucional.
+// Sem instituição/turma vinculada, mostra estado vazio honesto —
+// nunca alunos fictícios.
 export function TeacherDashboardPage() {
+  const [institutions, setInstitutions] = useState<ManagedInstitution[]>([])
+  const [students, setStudents] = useState<InstitutionStudent[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const data = await institutionAdminApi.list()
+        setInstitutions(data.institutions)
+        const first = data.institutions[0]
+        if (first) {
+          const roster = await institutionAdminApi.students(first.id)
+          setStudents(roster.students)
+        }
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Não foi possível carregar suas turmas')
+      } finally {
+        setLoading(false)
+      }
+    })()
+  }, [])
+
+  if (loading) {
+    return (
+      <main className="flex min-h-[55vh] flex-1 items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary-600" />
+          <p className="mt-3 text-sm text-slate-500">Carregando suas turmas… na primeira vez, o servidor pode levar alguns segundos para acordar.</p>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className="flex-1 bg-slate-50">
-      <section className="bg-white border-b border-slate-100">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-primary-50 text-primary-700 px-3 py-1 text-sm mb-3">
-                <GraduationCap className="w-4 h-4" /> Teacher Copilot Alpha
-              </p>
-              <h1 className="text-3xl font-bold text-slate-900">Painel do Professor</h1>
-              <p className="text-slate-600 mt-2 max-w-2xl">
-                Primeira visão operacional do MindSteps para transformar sinais do Core em ações pedagógicas simples.
-              </p>
-            </div>
-            <Link to="/chat" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 text-white px-5 py-3 font-semibold hover:bg-primary-700 transition-colors">
-              <MessageSquareText className="w-5 h-5" /> Testar Tutor
-            </Link>
-          </div>
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-2 text-sm font-black text-primary-700">
+          <GraduationCap className="h-4 w-4" /> Professor
         </div>
-      </section>
-
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 grid md:grid-cols-4 gap-4">
-        <MetricCard icon={<Users className="w-5 h-5" />} label="Alunos" value="3" />
-        <MetricCard icon={<AlertTriangle className="w-5 h-5" />} label="Alertas" value="1" />
-        <MetricCard icon={<Lightbulb className="w-5 h-5" />} label="Insights" value="6" />
-        <MetricCard icon={<CheckCircle2 className="w-5 h-5" />} label="Prontos p/ desafio" value="1" />
-      </section>
-
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 grid lg:grid-cols-[1.3fr_0.7fr] gap-6">
-        <div className="rounded-3xl bg-white border border-slate-100 shadow-sm overflow-hidden">
-          <div className="px-6 py-5 border-b border-slate-100 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary-100 text-primary-700 flex items-center justify-center">
-              <Brain className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-bold text-slate-900 text-lg">Alunos acompanhados</h2>
-              <p className="text-sm text-slate-500">Dados simulados para teste de UX e fluxo pedagógico.</p>
-            </div>
-          </div>
-
-          <div className="divide-y divide-slate-100">
-            {STUDENTS.map((student) => (
-              <div key={student.name} className="p-5 hover:bg-slate-50 transition-colors">
-                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-bold text-slate-900">{student.name}</h3>
-                      <span className="text-xs rounded-full bg-slate-100 text-slate-600 px-2 py-1">{student.age} anos</span>
-                      <span className="text-xs rounded-full bg-primary-50 text-primary-700 px-2 py-1">{student.subject}</span>
-                    </div>
-                    <p className="text-sm text-slate-500 mb-3">Estado: {student.state}</p>
-                    <p className="text-slate-800 font-medium">{student.insight}</p>
-                    <p className="text-sm text-slate-600 mt-1">Ação sugerida: {student.action}</p>
-                  </div>
-                  <div className="flex-shrink-0">
-                    <span className={student.priority === 'Alta' ? 'rounded-full bg-red-50 text-red-700 px-3 py-1 text-sm font-semibold' : 'rounded-full bg-amber-50 text-amber-700 px-3 py-1 text-sm font-semibold'}>
-                      {student.priority}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <aside className="space-y-5">
-          <div className="rounded-3xl bg-slate-900 text-white p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <ClipboardList className="w-6 h-6 text-primary-300" />
-              <h2 className="font-bold text-lg">Resumo da turma</h2>
-            </div>
-            <div className="space-y-3">
-              {CLASS_INSIGHTS.map((insight) => (
-                <div key={insight} className="rounded-2xl bg-white/10 border border-white/10 p-3 text-sm text-slate-100">
-                  {insight}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-3xl bg-white border border-slate-100 p-6 shadow-sm">
-            <h2 className="font-bold text-slate-900 mb-2">Próximo passo</h2>
-            <p className="text-sm text-slate-600 mb-4">
-              Quando o backend persistir os sinais reais, este painel trocará os dados simulados por insights do Orchestrator.
+        <h1 className="mt-5 text-4xl font-black text-slate-950">Suas turmas e alunos</h1>
+        <p className="mt-3 max-w-2xl text-slate-600">
+          Aqui aparecem apenas alunos reais vinculados à sua escola e às turmas atribuídas a você.
+          Sinais de autonomia dependem da autorização de compartilhamento de cada estudante.
+        </p>
+        {error && <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-bold text-red-800">{error}</div>}
+        {!institutions.length && !error && (
+          <div className="mt-8 rounded-[2rem] bg-slate-950 p-8 text-white">
+            <h2 className="text-2xl font-black">Você ainda não está vinculado a uma escola.</h2>
+            <p className="mt-3 max-w-2xl text-slate-300">
+              O acesso do professor nasce do convite da coordenação/direção no piloto da escola.
+              Se a sua escola ainda não usa o MindSteps, apresente o piloto — ou explore o app do aluno,
+              que é gratuito com ou sem escola.
             </p>
-            <Link to="/dashboard" className="text-primary-700 font-semibold text-sm hover:underline">
-              Ver painel do aluno →
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/escola/piloto" className="rounded-xl bg-white px-5 py-3 text-sm font-black text-slate-950">Conhecer o piloto para escolas</Link>
+              <Link to="/auth?mode=register" className="rounded-xl border border-white/25 px-5 py-3 text-sm font-black text-white">Usar como aluno (grátis)</Link>
+            </div>
           </div>
-        </aside>
+        )}
+        {institutions.length > 0 && (
+          <>
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              <div className="rounded-3xl bg-white p-6 shadow-sm">
+                <p className="text-sm font-bold text-slate-500">Escola</p>
+                <p className="mt-1 text-xl font-black text-slate-950">{institutions[0].name}</p>
+              </div>
+              <div className="rounded-3xl bg-white p-6 shadow-sm">
+                <p className="text-sm font-bold text-slate-500">Alunos vinculados a você</p>
+                <p className="mt-1 text-3xl font-black text-slate-950">{students.length}</p>
+              </div>
+              <div className="rounded-3xl bg-white p-6 shadow-sm">
+                <p className="text-sm font-bold text-slate-500">Ativos hoje</p>
+                <p className="mt-1 text-3xl font-black text-slate-950">
+                  {students.filter(s => s.last_study_date === new Date().toISOString().slice(0, 10)).length}
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 rounded-3xl bg-white p-6 shadow-sm">
+              <div className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary-600" />
+                <h2 className="text-xl font-black text-slate-950">Alunos</h2>
+              </div>
+              {students.length === 0 ? (
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  Nenhum aluno vinculado às suas turmas ainda. A coordenação atribui turmas e convida alunos
+                  na área de implantação da escola.
+                </p>
+              ) : (
+                <ul className="mt-4 divide-y divide-slate-100">
+                  {students.map(student => (
+                    <li key={student.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+                      <span className="font-black text-slate-900">{student.name || 'Aluno vinculado'}</span>
+                      <span className="text-slate-500">
+                        {student.grade || 'Etapa não informada'}
+                        {student.streak ? ` · sequência de ${student.streak} dia(s)` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </>
+        )}
       </section>
     </main>
-  )
-}
-
-function MetricCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="rounded-3xl bg-white border border-slate-100 p-5 shadow-sm">
-      <div className="w-10 h-10 rounded-2xl bg-primary-100 text-primary-700 flex items-center justify-center mb-4">
-        {icon}
-      </div>
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="text-3xl font-bold text-slate-900">{value}</p>
-    </div>
   )
 }

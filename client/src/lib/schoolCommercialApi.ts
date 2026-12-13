@@ -1,5 +1,5 @@
 import {useAuthStore} from '@/stores'
-const API_BASE=import.meta.env.VITE_API_URL||'https://mindsteps-backend.onrender.com'
+const API_BASE=import.meta.env.VITE_API_URL||'https://mindsteps-api.onrender.com'
 async function call<T>(path:string,method='GET',body?:unknown):Promise<T>{const{token}=useAuthStore.getState();const response=await fetch(`${API_BASE}/api/school-commercial${path}`,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:body===undefined?undefined:JSON.stringify(body)});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.message||'Não foi possível concluir a operação');return payload as T}
 export type SchoolClass={id:string;name:string;grade:string|null;school_year:number;shift:string|null;status:string}
 export type SchoolStaff={id:string;user_id:string;email:string|null;role:'owner'|'admin'|'coordinator'|'teacher';status:string;classesCount:number;subjects:string[];teachingScope:Array<{classId:string;className:string|null;subject:string|null}>}
@@ -24,4 +24,10 @@ export const schoolOpsApi={
  guardians:(institutionId:string)=>call<{guardians:Array<Record<string,unknown>>}>(`/${institutionId}/guardians`),
  teachingScope:(institutionId:string)=>call<{assignments:Array<Record<string,unknown>>;count:number}>(`/${institutionId}/teaching-scope`),assignTeacher:(institutionId:string,data:{teacherUserId:string;classId:string;subject?:string|null})=>call(`/${institutionId}/teaching-scope`,'POST',data),setTeachingScopeStatus:(institutionId:string,assignmentId:string,status:'active'|'inactive')=>call(`/${institutionId}/teaching-scope/${assignmentId}/status`,'PUT',{status}),
  validateProvisioning:(institutionId:string,rows:Array<Record<string,unknown>>)=>call<Record<string,unknown>>(`/${institutionId}/provisioning/validate`,'POST',{rows}),executeProvisioning:(institutionId:string,rows:Array<Record<string,unknown>>)=>call<Record<string,unknown>>(`/${institutionId}/provisioning/execute`,'POST',{rows}),bulkImport:(institutionId:string,rows:Array<Record<string,unknown>>)=>call(`/${institutionId}/import`,'POST',{rows})
+}
+
+export type GuardianStudent={linkId:string;studentUserId:string;institutionId:string;relationship:string;student:{name?:string;grade?:string;xp?:number;level?:number;streak?:number;lastStudyDate?:string|null}|null;institution:{id:string;name:string}|null;class:{id:string;name:string;grade?:string|null}|null}
+export const guardianApi={
+ students:()=>call<{students:GuardianStudent[];count:number}>('/guardian/me/students'),
+ learning:(studentUserId:string,institutionId?:string)=>call<Record<string,unknown>>(`/guardian/me/students/${encodeURIComponent(studentUserId)}/learning${institutionId?`?institutionId=${encodeURIComponent(institutionId)}`:''}`)
 }

@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /testes
+Disallow: /piloto
+Disallow: /rede
+Disallow: /pesquisa
+Disallow: /protocolo
+Disallow: /inteligencia
+Disallow: /simulador
+Disallow: /feedback
+Disallow: /auth
+Disallow: /escola/painel
+Disallow: /escola/implantacao
+Disallow: /escola/configuracao

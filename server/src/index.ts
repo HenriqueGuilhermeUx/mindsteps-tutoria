@@ -17,6 +17,28 @@ import schoolGovernanceRouter from './routers/schoolGovernance.js'
 import schoolCommercialRouter from './routers/schoolCommercial.js'
 
 const app = express()
+app.set('trust proxy', 1)
+
+// Rate-limit básico em memória (janela fixa por IP). Sem dependência nova;
+// suficiente para o piloto. Não substitui limite na borda em escala maior.
+function rateLimit(max: number, windowMs: number) {
+  const hits = new Map<string, { count: number; resetAt: number }>()
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const now = Date.now()
+    const key = req.ip || 'unknown'
+    const entry = hits.get(key)
+    if (!entry || entry.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + windowMs })
+      return next()
+    }
+    entry.count += 1
+    if (entry.count > max) {
+      res.setHeader('Retry-After', String(Math.ceil((entry.resetAt - now) / 1000)))
+      return res.status(429).json({ message: 'Muitas tentativas. Aguarde um pouco e tente novamente.' })
+    }
+    return next()
+  }
+}
 const PORT = process.env.PORT || 3001
 
 app.use(cors())
@@ -26,7 +48,8 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
 
-app.use('/api/auth', authRouter)
+app.use('/api/auth', rateLimit(30, 15 * 60 * 1000), authRouter)
+app.use('/api/study', rateLimit(120, 60 * 1000))
 app.use('/api', studyRouter)
 app.use('/api/institutions', institutionLinksRouter)
 app.use('/api/institutions', institutionAdminRouter)

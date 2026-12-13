@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/stores'
 
-const API_BASE=import.meta.env.VITE_API_URL||'https://mindsteps-backend.onrender.com'
+const API_BASE=import.meta.env.VITE_API_URL||'https://mindsteps-api.onrender.com'
 async function call<T>(path:string,options:{method?:'GET'|'POST'|'PUT'|'PATCH';body?:unknown}={}):Promise<T>{const {token}=useAuthStore.getState();const response=await fetch(`${API_BASE}${path}`,{method:options.method||'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:options.body?JSON.stringify(options.body):undefined});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.message||`HTTP ${response.status}`);return payload as T}
 
 export type LiteracyLearning={id:number;title:string;cluster:'computacional'|'digital_midiatico'|'etico_social';description:string}
