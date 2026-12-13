@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/stores'
 import type { EnemCloudSnapshot } from '@/stores/enem'
-const API_BASE=import.meta.env.VITE_API_URL||'https://mindsteps-api.onrender.com';const REQUEST_TIMEOUT_MS=45000
+import { API_BASE } from '@/lib/apiBase';const REQUEST_TIMEOUT_MS=45000
 interface RequestOptions{method?:'GET'|'POST'|'PUT'|'PATCH'|'DELETE';body?:unknown}
 export interface LearningCoreMetadata{enabled?:boolean;contextPreview?:string[];learningState?:string;flowZone?:string;learningDNA?:string;teacherInsights?:string[];familyMessages?:string[];interventions?:string[]}
 export interface StudentLearningProfileInput{primaryGoal:string;subjects:string[];learningFormats:string[];helpPreferences:string[];challenges:string[];interests:string[];dailyMinutes:number;preferredDays:number[];tutorPersona:string;currentIntention?:string;onboardingCompleted?:boolean}

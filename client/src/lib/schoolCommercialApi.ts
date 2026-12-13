@@ -1,5 +1,5 @@
 import {useAuthStore} from '@/stores'
-const API_BASE=import.meta.env.VITE_API_URL||'https://mindsteps-api.onrender.com'
+import { API_BASE } from '@/lib/apiBase'
 async function call<T>(path:string,method='GET',body?:unknown):Promise<T>{const{token}=useAuthStore.getState();const response=await fetch(`${API_BASE}/api/school-commercial${path}`,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:body===undefined?undefined:JSON.stringify(body)});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.message||'Não foi possível concluir a operação');return payload as T}
 export type SchoolClass={id:string;name:string;grade:string|null;school_year:number;shift:string|null;status:string}
 export type SchoolStaff={id:string;user_id:string;email:string|null;role:'owner'|'admin'|'coordinator'|'teacher';status:string;classesCount:number;subjects:string[];teachingScope:Array<{classId:string;className:string|null;subject:string|null}>}
