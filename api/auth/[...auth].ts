@@ -9,7 +9,13 @@ import {
   createProfile,
 } from '../_shared/db'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production'
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET
+  if (!secret || secret.length < 16) {
+    throw new Error('JWT_SECRET ausente ou curta demais: configure a variável de ambiente (mín. 16 caracteres)')
+  }
+  return secret
+}
 
 // Validation schemas
 const registerSchema = z.object({
@@ -58,7 +64,7 @@ export default async function handler(
       )
 
       // Generate JWT
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '7d' })
+      const token = jwt.sign({ userId: user.id }, getJwtSecret(), { expiresIn: '7d' })
 
       res.json({
         token,
@@ -92,7 +98,7 @@ export default async function handler(
       const profile = await getProfileByUserId(user.id)
 
       // Generate JWT
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '7d' })
+      const token = jwt.sign({ userId: user.id }, getJwtSecret(), { expiresIn: '7d' })
 
       res.json({
         token,

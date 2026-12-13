@@ -1,176 +1,96 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuthStore, useChatStore } from '@/stores'
-import { Brain, CalendarDays, CheckCircle2, HeartHandshake, MessageCircleHeart, Moon, Sparkles, Sun, TrendingUp } from 'lucide-react'
+import { HeartHandshake, Loader2 } from 'lucide-react'
+import { guardianApi, type GuardianStudent } from '@/lib/schoolCommercialApi'
 
-const FAMILY_MESSAGES = [
-  {
-    title: 'Curiosidade em alta',
-    message: 'Hoje houve bons sinais de curiosidade. Uma conversa curta pode reforçar esse interesse.',
-    action: 'Pergunte: “o que você descobriu hoje?”',
-    tone: 'celebratory',
-  },
-  {
-    title: 'Valorize o esforço',
-    message: 'O processo de aprendizagem ficou desafiador em alguns momentos.',
-    action: 'Evite cobrar resposta certa. Pergunte qual parte pareceu mais difícil.',
-    tone: 'supportive',
-  },
-  {
-    title: 'Convite para explicar',
-    message: 'Explicar com as próprias palavras ajuda a consolidar o que foi aprendido.',
-    action: 'Peça um exemplo simples usando algo de casa.',
-    tone: 'encouraging',
-  },
-]
-
-const WEEK = [
-  { day: 'Seg', curiosity: 62, confidence: 55 },
-  { day: 'Ter', curiosity: 68, confidence: 58 },
-  { day: 'Qua', curiosity: 71, confidence: 61 },
-  { day: 'Qui', curiosity: 78, confidence: 66 },
-  { day: 'Sex', curiosity: 84, confidence: 72 },
-]
-
+// Painel da família com dados reais do vínculo de responsável.
+// Sem vínculo ativo, estado vazio honesto — sem resumo inventado.
 export function FamilyDashboardPage() {
-  const { profile } = useAuthStore()
-  const { messages } = useChatStore()
-  const interactions = messages.filter((message) => message.role === 'user').length
+  const [students, setStudents] = useState<GuardianStudent[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const data = await guardianApi.students()
+        setStudents(data.students)
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Não foi possível carregar o acompanhamento')
+      } finally {
+        setLoading(false)
+      }
+    })()
+  }, [])
+
+  if (loading) {
+    return (
+      <main className="flex min-h-[55vh] flex-1 items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary-600" />
+          <p className="mt-3 text-sm text-slate-500">Carregando… na primeira vez, o servidor pode levar alguns segundos para acordar.</p>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="flex-1 bg-slate-50">
-      <section className="bg-gradient-to-br from-rose-500 via-fuchsia-600 to-primary-700 text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-          <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-6 items-center">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm mb-4">
-                <HeartHandshake className="w-4 h-4" /> Family Companion Alpha
-              </p>
-              <h1 className="text-3xl sm:text-4xl font-bold mb-3">Acompanhar sem pressionar.</h1>
-              <p className="text-rose-50 max-w-2xl">
-                O painel da família traduz sinais pedagógicos em conversas simples, positivas e úteis para apoiar {profile?.name || 'o estudante'} em casa.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/passport" className="rounded-xl bg-white text-fuchsia-700 px-5 py-3 font-semibold hover:bg-rose-50 transition-colors">
-                  Ver Passport
-                </Link>
-                <Link to="/chat" className="rounded-xl bg-white/10 px-5 py-3 font-semibold hover:bg-white/20 transition-colors">
-                  Abrir Tutor
-                </Link>
-              </div>
-            </div>
-
-            <div className="rounded-3xl bg-white/10 border border-white/15 p-5 backdrop-blur">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-white text-fuchsia-700 flex items-center justify-center">
-                  <MessageCircleHeart className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-sm text-rose-100">Resumo de hoje</p>
-                  <p className="font-bold text-xl">{interactions > 0 ? 'Aprendizagem em movimento' : 'Pronto para começar'}</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                <FamilyStat label="Interações" value={interactions} />
-                <FamilyStat label="Streak" value={profile?.streak ?? 0} />
-                <FamilyStat label="Nível" value={profile?.level ?? 1} />
-              </div>
-            </div>
-          </div>
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-2 text-sm font-black text-primary-700">
+          <HeartHandshake className="h-4 w-4" /> Família
         </div>
-      </section>
-
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-[1.1fr_0.9fr] gap-6">
-        <div className="rounded-3xl bg-white border border-slate-100 p-6 shadow-sm">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center">
-              <HeartHandshake className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-bold text-slate-900 text-lg">Sugestões para a família</h2>
-              <p className="text-sm text-slate-500">Mensagens acionáveis, sem transformar a família em fiscal de nota.</p>
+        <h1 className="mt-5 text-4xl font-black text-slate-950">Acompanhamento do estudante</h1>
+        <p className="mt-3 max-w-2xl text-slate-600">
+          Aqui aparecem apenas estudantes reais vinculados a você como responsável pela escola.
+          Métricas de aprendizagem só são compartilhadas com autorização registrada.
+        </p>
+        {error && <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-bold text-red-800">{error}</div>}
+        {!students.length && !error && (
+          <div className="mt-8 rounded-[2rem] bg-slate-950 p-8 text-white">
+            <h2 className="text-2xl font-black">Nenhum estudante vinculado a você ainda.</h2>
+            <p className="mt-3 max-w-2xl text-slate-300">
+              O vínculo de responsável é criado pela escola no piloto. Enquanto isso, o aluno pode usar o
+              MindSteps gratuitamente, com ou sem escola — e você pode conhecer como funciona.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/como-aprendemos" className="rounded-xl bg-white px-5 py-3 text-sm font-black text-slate-950">Como o MindSteps ensina</Link>
+              <Link to="/escola/piloto" className="rounded-xl border border-white/25 px-5 py-3 text-sm font-black text-white">Piloto para a escola</Link>
             </div>
           </div>
-
-          <div className="space-y-4">
-            {FAMILY_MESSAGES.map((item) => (
-              <article key={item.title} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-white text-fuchsia-600 flex items-center justify-center flex-shrink-0">
-                    {item.tone === 'celebratory' ? <Sparkles className="w-5 h-5" /> : item.tone === 'supportive' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+        )}
+        {students.length > 0 && (
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {students.map(item => (
+              <div key={item.linkId} className="rounded-3xl bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-black text-slate-950">{item.student?.name || 'Estudante vinculado'}</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  {[item.institution?.name, item.class?.name, item.student?.grade].filter(Boolean).join(' · ') || 'Vínculo ativo'}
+                </p>
+                <div className="mt-5 grid grid-cols-3 gap-3 text-center">
+                  <div className="rounded-2xl bg-slate-50 p-4">
+                    <p className="text-2xl font-black text-slate-950">{item.student?.level ?? '—'}</p>
+                    <p className="text-xs font-bold text-slate-500">Nível</p>
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900">{item.title}</h3>
-                    <p className="text-sm text-slate-600 mt-1">{item.message}</p>
-                    <p className="text-sm font-medium text-fuchsia-700 mt-2">Ação sugerida: {item.action}</p>
+                  <div className="rounded-2xl bg-slate-50 p-4">
+                    <p className="text-2xl font-black text-slate-950">{item.student?.streak ?? 0}</p>
+                    <p className="text-xs font-bold text-slate-500">Dias seguidos</p>
+                  </div>
+                  <div className="rounded-2xl bg-slate-50 p-4">
+                    <p className="text-2xl font-black text-slate-950">{item.student?.xp ?? 0}</p>
+                    <p className="text-xs font-bold text-slate-500">XP</p>
                   </div>
                 </div>
-              </article>
+                <p className="mt-4 text-sm leading-6 text-slate-600">
+                  {item.student?.lastStudyDate
+                    ? `Último estudo registrado em ${new Date(`${item.student.lastStudyDate}T12:00:00`).toLocaleDateString('pt-BR')}.`
+                    : 'Ainda sem estudo registrado neste vínculo.'}
+                </p>
+              </div>
             ))}
           </div>
-        </div>
-
-        <aside className="space-y-6">
-          <div className="rounded-3xl bg-white border border-slate-100 p-6 shadow-sm">
-            <div className="flex items-center gap-3 mb-5">
-              <TrendingUp className="w-6 h-6 text-primary-600" />
-              <div>
-                <h2 className="font-bold text-slate-900 text-lg">Evolução da semana</h2>
-                <p className="text-sm text-slate-500">Visual Alpha para validar entendimento.</p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {WEEK.map((day) => (
-                <div key={day.day}>
-                  <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="font-medium text-slate-700">{day.day}</span>
-                    <span className="text-slate-500">Curiosidade {day.curiosity}% • Confiança {day.confidence}%</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-fuchsia-500" style={{ width: `${day.curiosity}%` }} /></div>
-                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-primary-500" style={{ width: `${day.confidence}%` }} /></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-3xl bg-slate-900 text-white p-6 shadow-sm">
-            <div className="flex items-center gap-3 mb-3">
-              <CalendarDays className="w-6 h-6 text-rose-300" />
-              <h2 className="font-bold text-lg">Conversa de hoje</h2>
-            </div>
-            <p className="text-slate-300 mb-4">Uma pergunta simples pode abrir espaço para a criança refletir sem sentir cobrança.</p>
-            <div className="rounded-2xl bg-white/10 border border-white/10 p-4">
-              <p className="font-semibold">“Qual foi a coisa mais interessante que você percebeu hoje?”</p>
-            </div>
-          </div>
-        </aside>
-      </section>
-
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-10">
-        <div className="rounded-3xl bg-white border border-slate-100 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-accent-100 text-accent-700 flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-bold text-slate-900">Princípio do Family Companion</h2>
-              <p className="text-sm text-slate-600">Apoiar curiosidade, confiança e persistência — sem reduzir aprendizagem a nota.</p>
-            </div>
-          </div>
-          <Link to="/dashboard" className="text-primary-700 font-semibold hover:underline">Ver painel do aluno →</Link>
-        </div>
+        )}
       </section>
     </main>
-  )
-}
-
-function FamilyStat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="rounded-2xl bg-white/10 border border-white/10 p-3">
-      <p className="text-xs text-rose-100">{label}</p>
-      <p className="font-bold text-xl">{value}</p>
-    </div>
   )
 }
