@@ -27,6 +27,9 @@ export interface StudentProfile {
   user_id: string
   name: string
   age_group: '6-10' | '11-14' | '15-17'
+  age_band?: string | null
+  age_band_source?: string | null
+  guardian_status?: string | null
   grade: string
   xp: number
   level: number
@@ -108,23 +111,14 @@ export async function getProfileByUserId(userId: string) {
   return data as StudentProfile
 }
 
-export async function createProfile(userId: string, name: string, ageGroup: string, grade: string) {
-  const { data, error } = await supabase
-    .from('student_profiles')
-    .insert({
-      user_id: userId,
-      name,
-      age_group: ageGroup,
-      grade,
-      xp: 0,
-      level: 1,
-      streak: 0,
-      tutor_id: 'default',
-      pet_xp: 0,
-    })
-    .select()
-    .single()
-
+export async function createProfile(userId: string, name: string, ageGroup: string, grade: string, age?: { ageBand: string; ageBandSource: string; guardianStatus: string }) {
+  const base = { user_id: userId, name, age_group: ageGroup, grade, xp: 0, level: 1, streak: 0, tutor_id: 'default', pet_xp: 0 }
+  const withAge = age ? { ...base, age_band: age.ageBand, age_band_source: age.ageBandSource, guardian_status: age.guardianStatus } : base
+  let { data, error } = await supabase.from('student_profiles').insert(withAge).select().single()
+  // Fallback seguro: migração das colunas de faixa ainda não aplicada não quebra cadastro.
+  if (error && age && /age_band|guardian_status|column/i.test(error.message)) {
+    ;({ data, error } = await supabase.from('student_profiles').insert(base).select().single())
+  }
   if (error) throw new Error(error.message)
   return data as StudentProfile
 }

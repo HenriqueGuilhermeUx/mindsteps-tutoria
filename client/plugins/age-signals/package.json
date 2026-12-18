@@ -1,0 +1,1 @@
+{"capacitor":{"android":{"src":"android"}},"description":"Plugin Capacitor local: lê a faixa etária da Play Age Signals API (ECA Digital). Uso só para experiência adequada à idade.","main":"src/index.ts","name":"@mindsteps/age-signals","peerDependencies":{"@capacitor/core":"^8.0.0"},"types":"src/index.ts","version":"1.0.0"}

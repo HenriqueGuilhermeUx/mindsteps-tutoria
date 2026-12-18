@@ -2,9 +2,9 @@ import type { StudentProfile } from '../db/index.js'
 
 export type GenerativeAccessDecision =
   | { allowed: true; stage: 'anos_finais' | 'ensino_medio' }
-  | { allowed: false; code: 'EDUCATION_STAGE_UNVERIFIED' | 'GENERATIVE_AI_NOT_AVAILABLE_FOR_EARLY_YEARS'; message: string }
+  | { allowed: false; code: 'EDUCATION_STAGE_UNVERIFIED' | 'GENERATIVE_AI_NOT_AVAILABLE_FOR_EARLY_YEARS' | 'GUARDIAN_CONSENT_REQUIRED'; message: string }
 
-type Profile = Pick<StudentProfile, 'age_group' | 'grade'>
+type Profile = Pick<StudentProfile, 'age_group' | 'grade'> & { age_band?: string | null; guardian_status?: string | null }
 
 /**
  * Fail closed: ambiguous grades and age groups cannot silently become high school.
@@ -12,6 +12,11 @@ type Profile = Pick<StudentProfile, 'age_group' | 'grade'>
  * Grade 10-12 is accepted as high school only with an explicit grade.
  */
 export function authorizeStudentGenerativeAI(profile: Profile): GenerativeAccessDecision {
+  // B (<13 sem escola): sem aceite confirmado do responsável, sem IA generativa.
+  // Perfis antigos/via escola não têm guardian_status='pending' e não são afetados.
+  if (profile.guardian_status === 'pending') {
+    return { allowed: false, code: 'GUARDIAN_CONSENT_REQUIRED', message: 'Aguardando confirmação do responsável para liberar atividades com IA generativa.' }
+  }
   if (!['6-10', '11-14', '15-17'].includes(profile.age_group)) {
     return { allowed: false, code: 'EDUCATION_STAGE_UNVERIFIED', message: 'Confirme a faixa etária antes de acessar atividades com IA generativa.' }
   }
