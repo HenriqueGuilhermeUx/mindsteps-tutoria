@@ -12,6 +12,7 @@ process.env.SUPABASE_URL = process.env.SUPABASE_URL || 'http://127.0.0.1:54321'
 process.env.SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || 'maya-ci-mock-key-no-real-credentials'
 process.env.STAFF_MINDSTEPS_ASSISTANT_URL = 'http://127.0.0.1:1/.netlify/functions/mindsteps-assistant'
 delete process.env.STAFF_MINDSTEPS_SERVICE_KEY
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'maya-ci-jwt-secret-no-real-credentials'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production'
 
@@ -112,6 +113,7 @@ test('Maya proxy requires JWT, validates the chat payload and fails closed witho
     assert.equal(unavailable.status, 502)
     assert.deepEqual(await unavailable.json(), { error: 'maya_unavailable' })
     delete process.env.STAFF_MINDSTEPS_SERVICE_KEY
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'maya-ci-jwt-secret-no-real-credentials'
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())))
   }
