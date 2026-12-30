@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GraduationCap, Loader2, Users } from 'lucide-react'
 import { institutionAdminApi, type InstitutionStudent, type ManagedInstitution } from '@/lib/api'
+import { MayaCard } from '@/components/MayaCard'
 
 // Painel do professor com dados reais do vínculo institucional.
 // Sem instituição/turma vinculada, mostra estado vazio honesto —
@@ -111,6 +112,7 @@ export function TeacherDashboardPage() {
             </div>
           </>
         )}
+        <div className="mt-8"><MayaCard actorRole="teacher" title="Maya — assistente do professor" description="Pergunte como usar as features, o tutor socrático e as autorizações de IA — ou peça um rascunho para revisar." /></div>
       </section>
     </main>
   )
