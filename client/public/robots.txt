@@ -11,3 +11,5 @@ Disallow: /auth
 Disallow: /escola/painel
 Disallow: /escola/implantacao
 Disallow: /escola/configuracao
+
+Sitemap: https://mymindsteps.com.br/sitemap.xml
